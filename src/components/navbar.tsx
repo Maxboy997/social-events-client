@@ -1,5 +1,6 @@
 "use client";
 
+import ThemeToggle from "./theme-toggle";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
@@ -34,6 +35,7 @@ export default function Navbar() {
         </Link>
 
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           {isPending ? null : !user ? (
             <Link href="/login" className="btn btn-primary btn-sm">
               Login
