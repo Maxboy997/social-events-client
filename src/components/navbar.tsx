@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 
-const APP_NAME = "SevaConnect";
+const APP_NAME = "ForHumanity";
 
 export default function Navbar() {
   const router = useRouter();
@@ -23,9 +23,9 @@ export default function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-base-200 bg-base-100/90 backdrop-blur">
+    <header className="sticky top-0 z-50 border-b border-base-300 bg-base-100">
       <nav className="mx-auto flex max-w-6xl items-center justify-between gap-2 p-3 sm:p-4">
-        <Link href="/" className="text-lg font-bold text-primary sm:text-xl">
+        <Link href="/" className="text-lg font-bold tracking-tight text-base-content sm:text-xl">
           {APP_NAME}
         </Link>
 

@@ -5,7 +5,62 @@
   --foreground: #171717;
 }
 
-@plugin "daisyui";
+@plugin "daisyui" {
+  themes: forhumanity --default, forhumanity-dark --prefersdark;
+}
+
+@plugin "daisyui/theme" {
+  name: "forhumanity";
+  default: true;
+  color-scheme: light;
+  --color-base-100: #faf8f5;
+  --color-base-200: #f1ede7;
+  --color-base-300: #e2dbd0;
+  --color-base-content: #1f2a24;
+  --color-primary: #2f6b4f;
+  --color-primary-content: #ffffff;
+  --color-secondary: #a85d32;
+  --color-secondary-content: #ffffff;
+  --color-accent: #c79a3b;
+  --color-accent-content: #1f2a24;
+  --color-neutral: #2b3530;
+  --color-neutral-content: #f1ede7;
+  --color-error: #b04a3a;
+  --color-error-content: #ffffff;
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@plugin "daisyui/theme" {
+  name: "forhumanity-dark";
+  default: false;
+  prefersdark: true;
+  color-scheme: dark;
+  --color-base-100: #141c18;
+  --color-base-200: #1b2520;
+  --color-base-300: #2a3830;
+  --color-base-content: #e8efe9;
+  --color-primary: #6fbf96;
+  --color-primary-content: #0f1a14;
+  --color-secondary: #e0915c;
+  --color-secondary-content: #1a1008;
+  --color-accent: #e6bd62;
+  --color-accent-content: #1a1408;
+  --color-neutral: #2b3530;
+  --color-neutral-content: #e8efe9;
+  --color-error: #e07a66;
+  --color-error-content: #1a0c08;
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
 
 @theme inline {
   --color-background: var(--background);

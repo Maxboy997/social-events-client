@@ -30,25 +30,30 @@ export default function JoinedEventsPage() {
     }
 
     async function loadEvents() {
-      const tokenRes = await fetch("/api/token");
-      if (!tokenRes.ok) {
-        setMessage("Please log in again.");
-        setLoading(false);
-        return;
-      }
-      const { token } = await tokenRes.json();
-
-      const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/joined-events`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-
-      if (res.ok) {
-        setEvents(await res.json());
-      } else {
-        setMessage("Could not load your joined events.");
-      }
-      setLoading(false);
+  try {
+    const tokenRes = await fetch("/api/token");
+    if (!tokenRes.ok) {
+      setMessage("Please log in again.");
+      return;
     }
+    const { token } = await tokenRes.json();
+
+    const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/joined-events`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
+    if (!res.ok) {
+      setMessage("Could not load your joined events.");
+      return;
+    }
+
+    setEvents(await res.json());
+  } catch {
+    setMessage("Could not reach the server. Check that it is running.");
+  } finally {
+    setLoading(false);
+  }
+}
 
     loadEvents();
   }, [isPending, session, router]);
