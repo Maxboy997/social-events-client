@@ -17,7 +17,11 @@ async function getEvent(id: string): Promise<EventItem | null> {
     cache: "no-store",
   });
 
-  if (!res.ok) return null;
+  if (!res.ok) {
+    console.error("Event fetch failed:", res.status, await res.text());
+    return null;
+  }
+
   return res.json();
 }
 
