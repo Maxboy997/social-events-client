@@ -2,7 +2,7 @@
 
 Find, organize and join community service events in your neighbourhood.
 
-**Live site:** [https://your-vercel-url.vercel.app](https://social-events-client-delta.vercel.app/)
+**Live site:** https://social-events-client-delta.vercel.app/
 
 ## Features
 
