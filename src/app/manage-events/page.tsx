@@ -3,73 +3,52 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { authClient } from "@/lib/auth-client";
 import { toast } from "sonner";
+import { FaEye, FaLocationDot, FaPenToSquare, FaTrashCan } from "react-icons/fa6";
+import { authClient } from "@/lib/auth-client";
+import CardSkeletons from "@/components/card-skeletons";
+import EditEventModal, { type EventItem } from "./edit-event-modal";
 
-type EventItem = {
-  _id: string;
-  title: string;
-  eventType: string;
-  location: string;
-  thumbnail: string;
-  eventDate: string;
-  description: string;
-};
+async function getToken(): Promise<string | null> {
+  const res = await fetch("/api/token");
+  if (!res.ok) return null;
+  const { token } = await res.json();
+  return token;
+}
 
 export default function ManageEventsPage() {
   const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
   const [events, setEvents] = useState<EventItem[]>([]);
-  const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
+  const [editing, setEditing] = useState<EventItem | null>(null);
 
   useEffect(() => {
     if (isPending) return;
-
     if (!session) {
       router.push("/login");
       return;
     }
 
+    async function loadEvents() {
+      try {
+        const token = await getToken();
+        if (!token) return;
+
+        const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/my-events`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!res.ok) throw new Error("Load failed");
+        setEvents(await res.json());
+      } catch {
+        toast.error("Could not load your events.");
+      } finally {
+        setLoading(false);
+      }
+    }
+
     loadEvents();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isPending, session]);
-
-  async function getToken() {
-    const res = await fetch("/api/token");
-    if (!res.ok) return null;
-    const { token } = await res.json();
-    return token as string;
-  }
-
-  async function loadEvents() {
-    setLoading(true);
-    const token = await getToken();
-    if (!token) {
-      setMessage("Please log in again.");
-      setLoading(false);
-      return;
-    }
-
-    const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/my-events`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-
-    if (res.ok) {
-      setEvents(await res.json());
-    } else {
-      setMessage("Could not load your events.");
-    }
-    setLoading(false);
-  }
-
-  function handleDelete(id: string) {
-    // Ask first: the event is deleted only when the toast button is clicked.
-    toast("Delete this event? This cannot be undone.", {
-      id: "delete-event",
-      action: { label: "Delete", onClick: () => deleteEvent(id) },
-    });
-  }
+  }, [isPending, session, router]);
 
   async function deleteEvent(id: string) {
     try {
@@ -97,43 +76,77 @@ export default function ManageEventsPage() {
     }
   }
 
+  function confirmDelete(id: string) {
+    toast("Delete this event? This cannot be undone.", {
+      action: { label: "Delete", onClick: () => deleteEvent(id) },
+    });
+  }
+
   if (isPending || loading) {
-    return <p className="p-6">Loading your events...</p>;
+    return (
+      <main className="mx-auto max-w-6xl px-4 py-10">
+        <CardSkeletons />
+      </main>
+    );
   }
 
   return (
-    <main className="mx-auto max-w-5xl p-6">
-      <h1 className="mb-6 text-3xl font-bold">Manage my events</h1>
+    <main className="mx-auto max-w-6xl px-4 py-10">
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-4xl font-extrabold">Manage my events</h1>
+          <p className="mt-2 opacity-70">Edit or remove the drives you have published.</p>
+        </div>
+        <Link href="/events/create" className="btn btn-primary">Create event</Link>
+      </div>
 
-      {message && <p className="mb-4 text-sm">{message}</p>}
+      {events.length === 0 ? (
+        <p>You haven&apos;t created any events yet.</p>
+      ) : (
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {events.map((event) => (
+            <article key={event._id} className="card overflow-hidden border border-base-300 bg-base-100 shadow-sm">
+              <figure className="relative">
+                <img src={event.thumbnail} alt={event.title} className="h-48 w-full object-cover" />
+                <span className="badge badge-primary absolute left-3 top-3">{event.eventType}</span>
+                <span className="badge absolute bottom-3 left-3 bg-base-100 text-base-content">
+                  {new Date(event.eventDate).toLocaleDateString()}
+                </span>
+              </figure>
 
-      {events.length === 0 && (
-        <p>
-          You haven&apos;t created any events yet.{" "}
-          <Link href="/events/create" className="link">Create one</Link>
-        </p>
+              <div className="card-body gap-2 p-5">
+                <h2 className="card-title text-xl">{event.title}</h2>
+                <p className="flex items-center gap-2 text-sm opacity-80">
+                  <FaLocationDot /> {event.location}
+                </p>
+
+                <div className="mt-3 grid grid-cols-3 gap-2">
+                  <Link href={`/events/${event._id}`} className="btn btn-outline btn-sm">
+                    <FaEye /> View
+                  </Link>
+                  <button onClick={() => setEditing(event)} className="btn btn-ghost btn-sm text-primary">
+                    <FaPenToSquare /> Edit
+                  </button>
+                  <button onClick={() => confirmDelete(event._id)} className="btn btn-ghost btn-sm text-error">
+                    <FaTrashCan /> Delete
+                  </button>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
       )}
 
-      <div className="flex flex-col gap-4">
-        {events.map((event) => (
-          <div key={event._id} className="card card-side bg-base-100 shadow">
-            <img src={event.thumbnail} alt={event.title} className="h-32 w-40 object-cover" />
-            <div className="card-body">
-              <h2 className="card-title">{event.title}</h2>
-              <p>{event.location}</p>
-              <p>{new Date(event.eventDate).toLocaleDateString()}</p>
-              <div className="card-actions">
-                <Link href={`/manage-events/${event._id}`} className="btn btn-sm">
-                  Edit
-                </Link>
-                <button onClick={() => handleDelete(event._id)} className="btn btn-sm btn-error">
-                  Delete
-                </button>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
+      {editing && (
+        <EditEventModal
+          event={editing}
+          onClose={() => setEditing(null)}
+          onSaved={(updated) => {
+            setEvents((prev) => prev.map((e) => (e._id === updated._id ? updated : e)));
+            setEditing(null);
+          }}
+        />
+      )}
     </main>
   );
 }
