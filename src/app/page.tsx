@@ -12,14 +12,13 @@ type EventItem = {
 };
 
 async function getHomeEvents(): Promise<EventItem[]> {
-  const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/events`, {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/events?limit=6`, {
     cache: "no-store",
   });
 
   if (!res.ok) return [];
 
-  const events: EventItem[] = await res.json();
-  return events.slice(0, 6);
+  return res.json();
 }
 
 async function HomeEvents() {
