@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import { toast } from "sonner";
 
 const eventTypes = ["Cleanup", "Plantation", "Donation", "Winter Relief", "Food Drive", "Health Camp", "Education"];
 
@@ -63,10 +64,9 @@ export default function EditForm({ eventId }: { eventId: string }) {
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setError("");
 
     if (!form.title.trim() || !form.location.trim() || !form.description.trim()) {
-      setError("Title, location and description cannot be blank.");
+      toast.error("Title, location and description cannot be blank.");
       return;
     }
 
@@ -74,7 +74,7 @@ export default function EditForm({ eventId }: { eventId: string }) {
     try {
       const tokenRes = await fetch("/api/token");
       if (!tokenRes.ok) {
-        setError("Please log in again.");
+        toast.error("Please log in again.");
         return;
       }
       const { token } = await tokenRes.json();
@@ -90,13 +90,14 @@ export default function EditForm({ eventId }: { eventId: string }) {
 
       if (!res.ok) {
         const data = await res.json();
-        setError(data.error || "Could not update event.");
+        toast.error(data.error || "Could not update event.");
         return;
       }
 
+      toast.success("Changes saved.");
       router.push("/manage-events");
     } catch {
-      setError("Could not update the event. Is the server running?");
+      toast.error("Could not update the event. Is the server running?");
     } finally {
       setSaving(false);
     }
@@ -117,8 +118,6 @@ export default function EditForm({ eventId }: { eventId: string }) {
       <input name="location" placeholder="Location" value={form.location} onChange={handleChange} required className="input w-full" />
       <input name="eventDate" type="date" min={today} value={form.eventDate} onChange={handleChange} required className="input w-full" />
       <textarea name="description" placeholder="Description" value={form.description} onChange={handleChange} required rows={5} className="textarea w-full" />
-
-      {error && <p className="text-error text-sm">{error}</p>}
 
       <button type="submit" disabled={saving} className="btn btn-primary">
         {saving ? "Saving..." : "Save changes"}

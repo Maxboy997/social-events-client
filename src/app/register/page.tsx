@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import { toast } from "sonner";
 
 
 function getPasswordProblems(password: string) {
@@ -38,6 +39,14 @@ export default function RegisterPage() {
     setForm({ ...form, [e.target.name]: e.target.value });
   }
 
+  async function handleGithubLogin() {
+  const { error } = await authClient.signIn.social({
+    provider: "github",
+    callbackURL: "/",
+  });
+  if (error) toast.error(error.message || "GitHub login failed.");
+} 
+
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError("");
@@ -60,17 +69,20 @@ export default function RegisterPage() {
     setLoading(false);
 
     if (signUpError) {
-      setError(signUpError.message || "Could not create your account.");
+      toast.error(signUpError.message || "Could not create your account.");
       return;
     }
 
+    toast.success("Account created.");
     router.push("/");
     router.refresh();
   }
 
   return (
-    <main className="mx-auto max-w-md p-6">
-      <h1 className="mb-6 text-3xl font-bold">Create account</h1>
+    <main className="flex justify-center px-4 py-12">
+     <div className="card w-full max-w-md bg-base-100 shadow-xl">
+     <div className="card-body">
+      <h1 className="text-3xl font-extrabold">Create your account</h1>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <input
@@ -117,13 +129,17 @@ export default function RegisterPage() {
           {loading ? "Creating account..." : "Register"}
         </button>
       </form>
-
+<button type="button" onClick={handleGithubLogin} className="btn btn-outline w-full">
+  Continue with GitHub
+</button>
       <p className="mt-4 text-sm">
         Already have an account?{" "}
         <Link href="/login" className="link">
           Login here
         </Link>
       </p>
+      </div>
+     </div>
     </main>
   );
 }

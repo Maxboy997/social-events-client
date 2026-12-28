@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { FaXTwitter, FaGithub, FaFacebook } from "react-icons/fa6";
 
-// Replace these with your own details.
-const CONTACT_EMAIL = "your-email@example.com";
+
+const CONTACT_EMAIL = "admin@forhumanity.org";
 const socials = [
   { name: "X", href: "https://x.com", Icon: FaXTwitter },
   { name: "GitHub", href: "https://github.com/Maxboy997", Icon: FaGithub },

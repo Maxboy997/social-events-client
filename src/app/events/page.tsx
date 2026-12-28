@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import CardSkeletons from "@/components/card-skeletons";
 
 type EventItem = {
   _id: string;
@@ -59,7 +60,7 @@ export default function EventsPage() {
     <main className="mx-auto max-w-6xl p-6">
       <h1 className="mb-6 text-3xl font-bold">Upcoming events</h1>
 
-      <Suspense fallback={<p>Loading events...</p>}>
+      <Suspense fallback={<CardSkeletons />}>
         <EventList />
       </Suspense>
     </main>

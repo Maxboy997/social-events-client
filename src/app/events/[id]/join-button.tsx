@@ -2,20 +2,19 @@
 
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import { toast } from "sonner";
 
 export default function JoinButton({ eventId }: { eventId: string }) {
   const { data: session, isPending } = authClient.useSession();
-  const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
   async function handleJoin() {
-    setMessage("");
     setLoading(true);
 
     try {
       const tokenRes = await fetch("/api/token");
       if (!tokenRes.ok) {
-        setMessage("Please log in to join.");
+        toast.error("Please log in to join.");
         return;
       }
       const { token } = await tokenRes.json();
@@ -31,13 +30,13 @@ export default function JoinButton({ eventId }: { eventId: string }) {
       const data = await res.json();
 
       if (!res.ok) {
-        setMessage(data.error || "Could not join event.");
+        toast.error(data.error || "Could not join event.");
         return;
       }
 
-      setMessage("You joined this event.");
+      toast.success("You joined this event.");
     } catch {
-      setMessage("Could not reach the server.");
+      toast.error("Could not reach the server.");
     } finally {
       setLoading(false);
     }
@@ -54,7 +53,6 @@ export default function JoinButton({ eventId }: { eventId: string }) {
       <button onClick={handleJoin} disabled={loading} className="btn btn-primary w-fit">
         {loading ? "Joining..." : "Join event"}
       </button>
-      {message && <p className="text-sm">{message}</p>}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import CardSkeletons from "@/components/card-skeletons";
 import NewsletterForm from "./newsletter-form";
 
 type EventItem = {
@@ -72,27 +73,26 @@ const gallery = ["1.jpg", "2.jpg", "3.jpg", "4.jpg"];
 export default function HomePage() {
   return (
     <main>
-      <section className="hero bg-base-200">
-        <div className="hero-content flex-col py-16 text-center lg:flex-row lg:text-left">
-          <div className="max-w-xl">
-            <h1 className="text-4xl font-bold sm:text-5xl">
-              Give a few hours to the people next door
-            </h1>
-            <p className="py-6 text-lg">
-              ForHumanity connects volunteers with clean-ups, food drives, and
-              relief work in their own neighbourhood.
-            </p>
-            <div className="flex flex-wrap justify-center gap-3 lg:justify-start">
-              <Link href="/events" className="btn btn-primary">
-                Browse events
-              </Link>
-              <Link href="/events/create" className="btn btn-outline">
-                Organize one
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
+      <section className="relative overflow-hidden">
+  <img src="/gallery/5.jpg" alt="" className="absolute inset-0 h-full w-full object-cover" />
+  <div className="absolute inset-0 bg-linear-to-r from-neutral via-neutral/85 to-neutral/30" />
+  <div className="relative mx-auto max-w-6xl px-4 py-24 text-neutral-content">
+    <p className="mb-4 text-sm font-semibold uppercase tracking-widest text-accent">
+      Volunteer where you live
+    </p>
+    <h1 className="max-w-2xl text-5xl font-extrabold leading-tight sm:text-6xl">
+      Give a few hours to the people next door
+    </h1>
+    <p className="mt-6 max-w-xl text-lg opacity-90">
+      ForHumanity connects volunteers with clean-ups, food drives, and relief
+      work in their own neighbourhood.
+    </p>
+    <div className="mt-8 flex flex-wrap gap-3">
+      <Link href="/events" className="btn btn-primary">Browse events</Link>
+      <Link href="/events/create" className="btn btn-outline text-neutral-content">Organize one</Link>
+    </div>
+  </div>
+</section>
 
       <section className="mx-auto max-w-6xl px-4 py-12">
         <h2 className="mb-6 text-2xl font-bold">How it works</h2>
@@ -113,7 +113,7 @@ export default function HomePage() {
             See all
           </Link>
         </div>
-        <Suspense fallback={<p>Loading events...</p>}>
+        <Suspense fallback={<CardSkeletons />}>
           <HomeEvents />
         </Suspense>
       </section>

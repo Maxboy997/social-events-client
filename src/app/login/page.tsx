@@ -4,12 +4,12 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import { toast } from "sonner";
 
 export default function LoginPage() {
   const router = useRouter();
 
   const [form, setForm] = useState({ email: "", password: "" });
-  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -17,14 +17,14 @@ export default function LoginPage() {
   }
 
  async function handleGithubLogin() {
-  await authClient.signIn.social({
+  const { error } = await authClient.signIn.social({
     provider: "github",
     callbackURL: "/",
   });
+  if (error) toast.error(error.message || "GitHub login failed.");
 } 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setError("");
     setLoading(true);
 
     const { error: signInError } = await authClient.signIn.email({
@@ -35,17 +35,20 @@ export default function LoginPage() {
     setLoading(false);
 
     if (signInError) {
-      setError(signInError.message || "Email or password is wrong.");
+      toast.error(signInError.message || "Email or password is wrong.");
       return;
     }
 
+    toast.success("Logged in.");
     router.push("/");
     router.refresh();
   }
 
   return (
-    <main className="mx-auto max-w-md p-6">
-      <h1 className="mb-6 text-3xl font-bold">Welcome back</h1>
+    <main className="flex justify-center px-4 py-12">
+    <div className="card w-full max-w-md bg-base-100 shadow-xl">
+    <div className="card-body">
+      <h1 className="text-3xl font-extrabold">Welcome back</h1>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <input
@@ -68,8 +71,6 @@ export default function LoginPage() {
           className="input input-bordered w-full"
         />
 
-        {error && <p className="text-error text-sm">{error}</p>}
-
         <button type="submit" disabled={loading} className="btn btn-primary">
           {loading ? "Signing in..." : "Login"}
         </button>
@@ -87,6 +88,8 @@ export default function LoginPage() {
           Create an account
         </Link>
       </p>
+       </div>
+       </div>
     </main>
   );
 }

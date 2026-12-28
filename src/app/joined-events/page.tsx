@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import CardSkeletons from "@/components/card-skeletons";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 
@@ -59,7 +60,11 @@ export default function JoinedEventsPage() {
   }, [isPending, session, router]);
 
   if (isPending || loading) {
-    return <p className="p-6">Loading your joined events...</p>;
+    return (
+      <main className="mx-auto max-w-5xl p-6">
+        <CardSkeletons />
+      </main>
+    );
   }
 
   return (

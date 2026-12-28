@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { FaMoon, FaSun } from "react-icons/fa6";
+
 
 const LIGHT = "forhumanity";
 const DARK = "forhumanity-dark";
@@ -23,12 +25,8 @@ export default function ThemeToggle() {
   }
 
   return (
-    <button
-      onClick={toggleTheme}
-      className="btn btn-ghost btn-sm"
-      aria-label="Switch color theme"
-    >
-      {isDark ? "Light mode" : "Dark mode"}
-    </button>
+    <button onClick={toggleTheme} className="btn btn-ghost btn-circle" aria-label="Switch color theme">
+  {isDark ? <FaSun /> : <FaMoon />}
+</button>
   );
 }

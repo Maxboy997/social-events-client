@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import { toast } from "sonner";
 
 type EventItem = {
   _id: string;
@@ -62,23 +63,37 @@ export default function ManageEventsPage() {
     setLoading(false);
   }
 
-  async function handleDelete(id: string) {
-    if (!confirm("Delete this event? This cannot be undone.")) return;
-
-    const token = await getToken();
-    if (!token) return;
-
-    const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/events/${id}`, {
-      method: "DELETE",
-      headers: { Authorization: `Bearer ${token}` },
+  function handleDelete(id: string) {
+    // Ask first: the event is deleted only when the toast button is clicked.
+    toast("Delete this event? This cannot be undone.", {
+      id: "delete-event",
+      action: { label: "Delete", onClick: () => deleteEvent(id) },
     });
+  }
 
-    if (res.ok) {
+  async function deleteEvent(id: string) {
+    try {
+      const token = await getToken();
+      if (!token) {
+        toast.error("Please log in again.");
+        return;
+      }
+
+      const res = await fetch(`${process.env.NEXT_PUBLIC_SERVER_URL}/events/${id}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (!res.ok) {
+        const data = await res.json();
+        toast.error(data.error || "Could not delete event.");
+        return;
+      }
+
       setEvents((prev) => prev.filter((event) => event._id !== id));
-      setMessage("Event deleted.");
-    } else {
-      const data = await res.json();
-      setMessage(data.error || "Could not delete event.");
+      toast.success("Event deleted.");
+    } catch {
+      toast.error("Could not reach the server.");
     }
   }
 

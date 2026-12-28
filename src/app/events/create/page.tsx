@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import { toast } from "sonner";
 
 const eventTypes = ["Cleanup", "Plantation", "Donation", "Winter Relief", "Food Drive", "Health Camp", "Education"];
 
@@ -18,7 +19,6 @@ export default function CreateEventPage() {
     location: "",
     eventDate: "",
   });
-  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
 const [today, setToday] = useState("");
@@ -33,13 +33,12 @@ useEffect(() => {
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setError("");
     setLoading(true);
 
     try {
       const tokenRes = await fetch("/api/token");
       if (!tokenRes.ok) {
-        setError("Please log in again.");
+        toast.error("Please log in again.");
         return;
       }
       const { token } = await tokenRes.json();
@@ -56,13 +55,14 @@ useEffect(() => {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.error || "Could not create event.");
+        toast.error(data.error || "Could not create event.");
         return;
       }
 
+      toast.success("Event created.");
       router.push("/events");
     } catch {
-      setError("Could not reach the server.");
+      toast.error("Could not reach the server.");
     } finally {
       setLoading(false);
     }
@@ -100,8 +100,6 @@ useEffect(() => {
         <input name="eventDate" type="date" min={today} value={form.eventDate} onChange={handleChange} required className="input input-bordered w-full" />
 
         <textarea name="description" placeholder="What is the drive about?" value={form.description} onChange={handleChange} required rows={5} className="textarea textarea-bordered w-full" />
-
-        {error && <p className="text-error text-sm">{error}</p>}
 
         <button type="submit" disabled={loading} className="btn btn-primary">
           {loading ? "Creating..." : "Create event"}

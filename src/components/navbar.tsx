@@ -83,6 +83,11 @@ export default function Navbar() {
                       Joined Events
                     </Link>
                   </li>
+                  <li>
+                    <Link href="/profile" onClick={closeMenu}>
+                      Profile
+                    </Link>
+                  </li>
                 </ul>
               </div>
 

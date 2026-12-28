@@ -25,7 +25,7 @@ export default function NewsletterForm() {
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         placeholder="Your email"
-        className="input join-item w-full"
+        className="input join-item w-full text-base-content"
       />
       <button type="submit" className="btn btn-primary join-item">
         Subscribe
