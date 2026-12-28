@@ -4,6 +4,7 @@ import ThemeToggle from "./theme-toggle";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
+import { FaCircleCheck, FaGear, FaPlus, FaUser } from "react-icons/fa6";
 
 const APP_NAME = "ForHumanity";
 
@@ -65,30 +66,27 @@ export default function Navbar() {
                 </div>
 
                 <ul
-                  tabIndex={-1}
-                  className="menu dropdown-content z-50 mt-3 w-56 rounded-box bg-base-100 p-2 shadow"
-                >
-                  <li>
-                    <Link href="/events/create" onClick={closeMenu}>
-                      Create Event
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/manage-events" onClick={closeMenu}>
-                      Manage Events
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/joined-events" onClick={closeMenu}>
-                      Joined Events
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/profile" onClick={closeMenu}>
-                      Profile
-                    </Link>
-                  </li>
-                </ul>
+  tabIndex={-1}
+  className="menu dropdown-content z-50 mt-3 w-53 gap-1 rounded-box border border-base-300 bg-base-100 p-2 shadow-xl"
+>
+  <li className="pointer-events-none px-3 py-2">
+    <span className="block font-semibold">{user.name}</span>
+    <span className="block truncate text-xs opacity-70">{user.email}</span>
+  </li>
+  
+  <li>
+    <Link href="/events/create" onClick={closeMenu}><FaPlus /> Create Event</Link>
+  </li>
+  <li>
+    <Link href="/manage-events" onClick={closeMenu}><FaGear /> Manage Events</Link>
+  </li>
+  <li>
+    <Link href="/joined-events" onClick={closeMenu}><FaCircleCheck /> Joined Events</Link>
+  </li>
+  <li>
+    <Link href="/profile" onClick={closeMenu}><FaUser /> Profile</Link>
+  </li>
+</ul>
               </div>
 
               <button onClick={handleLogout} className="btn btn-outline btn-error btn-sm">
