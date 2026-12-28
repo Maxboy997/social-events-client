@@ -16,6 +16,12 @@ export default function LoginPage() {
     setForm({ ...form, [e.target.name]: e.target.value });
   }
 
+ async function handleGithubLogin() {
+  await authClient.signIn.social({
+    provider: "github",
+    callbackURL: "/",
+  });
+} 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError("");
@@ -68,6 +74,12 @@ export default function LoginPage() {
           {loading ? "Signing in..." : "Login"}
         </button>
       </form>
+
+      <div className="divider">or</div>
+
+<button type="button" onClick={handleGithubLogin} className="btn btn-outline w-full">
+  Continue with GitHub
+</button>
 
       <p className="mt-4 text-sm">
         New here?{" "}
